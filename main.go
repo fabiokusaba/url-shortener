@@ -5,6 +5,7 @@ import (
 
 	"br.com.fabiokusaba.urlshortener/api"
 	"br.com.fabiokusaba.urlshortener/domain"
+	"br.com.fabiokusaba.urlshortener/infrastructure"
 	"github.com/labstack/echo"
 )
 
@@ -16,7 +17,11 @@ func main() {
 		return c.String(http.StatusOK, "Health Check!")
 	})
 
-	shortener := domain.NewBase62Shortener()
+	pool := infrastructure.NewPool() // Pool de conexões
+	db := infrastructure.NewDB(pool) // Wrapper da infraestrutura
+	defer db.Close()
+
+	shortener := domain.NewBase62Shortener(db)
 
 	h := api.NewUrlHandler(shortener)
 	h.Register(v1g)
